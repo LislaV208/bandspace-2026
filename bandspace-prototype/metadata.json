@@ -1,0 +1,5 @@
+{
+  "name": "BandSpace",
+  "description": "A dark-themed management dashboard for music bands featuring event scheduling, member status, and recent updates.",
+  "requestFramePermissions": []
+}
