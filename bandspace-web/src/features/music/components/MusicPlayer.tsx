@@ -12,27 +12,54 @@ import React from "react";
 import { useMusicPlayer } from "../context/MusicPlayerContext";
 
 export const MusicPlayer: React.FC = () => {
-  const { currentTrack, isPlaying, togglePlay } = useMusicPlayer();
+  const { currentTrack, isPlaying, togglePlay, currentTime, duration, seek } = useMusicPlayer();
+  
+  // Local state for scrubbing (przewijanie)
+  const [isDragging, setIsDragging] = React.useState(false);
+  const [dragValue, setDragValue] = React.useState(0);
 
-  // MOCK DATA FOR UI DEVELOPMENT (Step 0)
-  const displayTrack = currentTrack || {
-    song: { title: "Wybierz utwór" },
-    version: { name: "Odtwarzacz gotowy" },
+  if (!currentTrack) {
+    return null;
+  }
+
+  const { song, version } = currentTrack;
+
+  // Determine what time to show: real playback time or scrubbing time
+  const displayTime = isDragging ? dragValue : currentTime;
+  const progressPercent = duration ? (displayTime / duration) * 100 : 0;
+
+  const formatTime = (time: number) => {
+    if (isNaN(time)) return "0:00";
+    const minutes = Math.floor(time / 60);
+    const seconds = Math.floor(time % 60);
+    return `${minutes}:${seconds.toString().padStart(2, "0")}`;
+  };
+
+  const handleSeekChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setIsDragging(true);
+    setDragValue(Number(e.target.value));
+  };
+
+  const handleSeekEnd = () => {
+    if (isDragging) {
+      seek(dragValue);
+      setIsDragging(false);
+    }
   };
 
   return (
     <div className="fixed bottom-0 left-0 lg:left-64 right-0 h-20 bg-slate-950 border-t border-slate-800 flex items-center px-6 z-50 shadow-2xl">
       {/* 1. Track Info */}
       <div className="flex items-center gap-4 w-1/3">
-        <div className="w-12 h-12 bg-slate-800 rounded-lg flex items-center justify-center border border-slate-700">
+        <div className="w-12 h-12 bg-slate-800 rounded-lg flex items-center justify-center border border-slate-700 shrink-0">
           <MusicIcon className="text-slate-500" size={24} />
         </div>
         <div className="flex flex-col overflow-hidden">
           <span className="text-white font-bold truncate">
-            {displayTrack.song.title}
+            {song.title}
           </span>
           <span className="text-xs text-slate-400 truncate">
-            {displayTrack.version.name}
+            {version.name}
           </span>
         </div>
       </div>
@@ -42,33 +69,62 @@ export const MusicPlayer: React.FC = () => {
         <div className="flex items-center gap-6">
           <button
             className="text-slate-400 hover:text-white transition-colors"
-            disabled={!currentTrack}
           >
             <SkipBack size={20} />
           </button>
 
           <button
             onClick={togglePlay}
-            disabled={!currentTrack}
-            className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-black hover:scale-105 transition-transform disabled:opacity-50 disabled:hover:scale-100"
+            className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-black hover:scale-105 transition-transform"
           >
             {isPlaying ? (
               <Pause size={20} fill="currentColor" />
             ) : (
-              <Play size={20} fill="currentColor" className="ml-0.3" />
+              <Play size={20} fill="currentColor" className="ml-0.5" />
             )}
           </button>
 
           <button
             className="text-slate-400 hover:text-white transition-colors"
-            disabled={!currentTrack}
           >
             <SkipForward size={20} />
           </button>
         </div>
-        {/* Progress Bar (Visual Only for MVP) */}
-        <div className="w-full max-w-[300px] h-1 bg-slate-800 rounded-full mt-2 overflow-hidden">
-          <div className="h-full bg-brand-500 w-1/3 animate-pulse"></div>
+        
+        {/* Progress Bar & Time */}
+        <div className="w-full max-w-[400px] flex items-center gap-3 text-xs text-slate-400 font-medium">
+          <span className="w-10 text-right tabular-nums">{formatTime(displayTime)}</span>
+          
+          <div className="relative flex-1 h-5 flex items-center group">
+             {/* Background Track */}
+            <div className="absolute inset-x-0 h-1 bg-slate-800 rounded-full overflow-hidden">
+               {/* Progress Fill */}
+               <div 
+                 className="h-full bg-brand-500" 
+                 style={{ width: `${progressPercent}%` }}
+               />
+            </div>
+
+            {/* Range Input (Invisible but interactive) */}
+            <input
+              type="range"
+              min={0}
+              max={duration || 0}
+              value={displayTime}
+              onChange={handleSeekChange}
+              onMouseUp={handleSeekEnd}
+              onTouchEnd={handleSeekEnd}
+              className="absolute inset-0 w-full opacity-0 cursor-pointer z-10"
+            />
+            
+            {/* Thumb (Visible on hover/active) */}
+            <div 
+              className="absolute h-3 w-3 bg-white rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
+              style={{ left: `${progressPercent}%`, transform: 'translateX(-50%)' }}
+            />
+          </div>
+
+          <span className="w-10 tabular-nums">{formatTime(duration)}</span>
         </div>
       </div>
 

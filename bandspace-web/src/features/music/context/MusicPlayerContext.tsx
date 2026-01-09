@@ -11,10 +11,12 @@ interface Track {
 interface MusicPlayerContextType {
   currentTrack: Track | null;
   isPlaying: boolean;
+  currentTime: number;
+  duration: number;
   playTrack: (song: Song, version: SongVersion) => void;
   togglePlay: () => void;
   pause: () => void;
-  // Opcjonalnie można dodać seek, volume, duration itp.
+  seek: (time: number) => void;
 }
 
 const MusicPlayerContext = createContext<MusicPlayerContextType | undefined>(undefined);
@@ -22,22 +24,29 @@ const MusicPlayerContext = createContext<MusicPlayerContextType | undefined>(und
 export const MusicPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentTrack, setCurrentTrack] = useState<Track | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   // Inicjalizacja elementu Audio (tylko raz)
   useEffect(() => {
     audioRef.current = new Audio();
-    
-    // Obsługa końca utworu
-    audioRef.current.onended = () => {
-      setIsPlaying(false);
-    };
+    const audio = audioRef.current;
+
+    const handleEnded = () => setIsPlaying(false);
+    const handleTimeUpdate = () => setCurrentTime(audio.currentTime);
+    const handleLoadedMetadata = () => setDuration(audio.duration);
+
+    audio.addEventListener('ended', handleEnded);
+    audio.addEventListener('timeupdate', handleTimeUpdate);
+    audio.addEventListener('loadedmetadata', handleLoadedMetadata);
 
     return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
-      }
+      audio.pause();
+      audio.removeEventListener('ended', handleEnded);
+      audio.removeEventListener('timeupdate', handleTimeUpdate);
+      audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
+      audioRef.current = null;
     };
   }, []);
 
@@ -83,8 +92,15 @@ export const MusicPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   };
 
+  const seek = (time: number) => {
+    if (audioRef.current) {
+      audioRef.current.currentTime = time;
+      setCurrentTime(time);
+    }
+  };
+
   return (
-    <MusicPlayerContext.Provider value={{ currentTrack, isPlaying, playTrack, togglePlay, pause }}>
+    <MusicPlayerContext.Provider value={{ currentTrack, isPlaying, currentTime, duration, playTrack, togglePlay, pause, seek }}>
       {children}
     </MusicPlayerContext.Provider>
   );
