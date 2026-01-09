@@ -53,6 +53,7 @@ export const SongDialog: React.FC<SongDialogProps> = ({
       setStatus(initialData?.status || "IN_PROGRESS");
       setBpm(initialData?.bpm?.toString() || "");
       setKey(initialData?.key || "");
+      setIsSubmitting(false);
     }
   }, [isOpen, initialData]);
 
@@ -71,7 +72,6 @@ export const SongDialog: React.FC<SongDialogProps> = ({
       setIsOpen(false);
     } catch (error) {
       console.error(error);
-    } finally {
       setIsSubmitting(false);
     }
   };
