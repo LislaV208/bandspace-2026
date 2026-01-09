@@ -13,7 +13,7 @@ export default function MusicLayout({
   return (
     <SongsProvider>
       <MusicPlayerProvider>
-        <div className="relative min-h-screen pb-24"> 
+        <div className="relative pb-24"> 
           {/* pb-24 to make space for sticky player */}
           {children}
           <MusicPlayer />
