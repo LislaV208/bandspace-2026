@@ -4,7 +4,7 @@ import { Logo } from "@/components/Logo";
 import { useAuth } from "@/context/AuthContext";
 import { WorkspaceSwitcher } from "@/features/workspace/components/WorkspaceSwitcher";
 import { clsx } from "clsx";
-import { LayoutDashboard, LogOut, Menu, Users, X, Music } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, Music, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useRef, useState } from "react";
@@ -138,7 +138,7 @@ export const Sidebar: React.FC = () => {
 
                   logout();
                 }}
-                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/5 transition-all duration-200 group text-sm font-medium cursor-pointer"
+                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/5 transition-all duration-200 group text-sm font-medium"
               >
                 <span className="text-slate-500 group-hover:text-red-400">
                   <LogOut size={20} />

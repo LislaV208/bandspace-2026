@@ -1,6 +1,5 @@
-'use client';
+"use client";
 
-import React from 'react';
 import { Button, ButtonProps } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
@@ -21,7 +20,7 @@ export const AppFormButton = ({
     <Button
       type={type}
       className={cn(
-        "h-12 w-full text-base font-bold transition-all shadow-md cursor-pointer", // Added w-full
+        "h-12 w-full text-base font-bold transition-all shadow-md",
         !props.variant && "bg-brand-600 hover:bg-brand-500 text-white",
         className
       )}
