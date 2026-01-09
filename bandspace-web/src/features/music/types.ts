@@ -36,6 +36,8 @@ export interface CreateSongData {
   bpm?: number;
   key?: string;
   lyrics?: string;
+  file?: File;
+  versionType?: VersionType;
 }
 
 export type UpdateSongData = Partial<CreateSongData>;

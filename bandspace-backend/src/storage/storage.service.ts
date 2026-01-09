@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
+  DeleteObjectCommand,
   GetObjectCommand,
   PutObjectCommand,
   S3Client,
@@ -74,6 +75,25 @@ export class StorageService {
       throw new InternalServerErrorException(
         'Nie udało się wygenerować linku do pliku',
       );
+    }
+  }
+
+  /**
+   * Usuwa plik z bucketa.
+   */
+  async deleteFile(key: string): Promise<void> {
+    try {
+      const command = new DeleteObjectCommand({
+        Bucket: this.bucketName,
+        Key: key,
+      });
+
+      await this.s3Client.send(command);
+      this.logger.log(`Deleted file: ${key}`);
+    } catch (error) {
+      this.logger.error(`Failed to delete file ${key}`, error);
+      // Nie rzucamy błędu, aby nie blokować procesu usuwania rekordu z bazy.
+      // Ewentualnie można dodać mechanizm ponawiania lub oznaczania do usunięcia.
     }
   }
 }

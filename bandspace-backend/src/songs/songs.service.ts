@@ -176,12 +176,24 @@ export class SongsService {
 
     const existingSong = await this.db.client.song.findFirst({
       where: { id, bandId },
+      include: {
+        versions: true,
+      },
     });
 
     if (!existingSong) {
       throw new NotFoundException('Utwór nie został znaleziony w tym zespole');
     }
 
+    // Usuwamy pliki fizyczne ze storage
+    // Używamy Promise.allSettled, aby błąd usunięcia pliku nie zablokował usunięcia rekordu z bazy
+    const deletePromises = existingSong.versions.map((version) =>
+      this.storage.deleteFile(version.fileUrl),
+    );
+
+    await Promise.allSettled(deletePromises);
+
+    // Usuwamy rekord z bazy (Cascade usunie wersje)
     await this.db.client.song.delete({
       where: { id },
     });

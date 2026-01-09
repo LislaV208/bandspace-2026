@@ -1,8 +1,11 @@
+-- CreateSchema
+CREATE SCHEMA IF NOT EXISTS "public";
+
 -- CreateEnum
 CREATE TYPE "Role" AS ENUM ('ADMIN', 'MEMBER', 'GUEST');
 
 -- CreateEnum
-CREATE TYPE "SongStatus" AS ENUM ('SKETCH', 'WIP', 'READY');
+CREATE TYPE "SongStatus" AS ENUM ('SKETCH', 'IN_PROGRESS', 'READY');
 
 -- CreateEnum
 CREATE TYPE "VersionType" AS ENUM ('DEMO', 'REHEARSAL', 'MIX', 'MASTER');
@@ -35,6 +38,18 @@ CREATE TABLE "Band" (
 );
 
 -- CreateTable
+CREATE TABLE "BandInvitation" (
+    "id" TEXT NOT NULL,
+    "token" TEXT NOT NULL,
+    "bandId" TEXT NOT NULL,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+    "usedCount" INTEGER NOT NULL DEFAULT 0,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "BandInvitation_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "Member" (
     "id" TEXT NOT NULL,
     "role" "Role" NOT NULL DEFAULT 'MEMBER',
@@ -48,7 +63,7 @@ CREATE TABLE "Member" (
 CREATE TABLE "Song" (
     "id" TEXT NOT NULL,
     "title" TEXT NOT NULL,
-    "status" "SongStatus" NOT NULL DEFAULT 'WIP',
+    "status" "SongStatus" NOT NULL DEFAULT 'IN_PROGRESS',
     "bpm" INTEGER,
     "key" TEXT,
     "lyrics" TEXT,
@@ -92,13 +107,19 @@ CREATE TABLE "Event" (
 CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "BandInvitation_token_key" ON "BandInvitation"("token");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Member_userId_bandId_key" ON "Member"("userId", "bandId");
 
 -- AddForeignKey
-ALTER TABLE "Member" ADD CONSTRAINT "Member_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "BandInvitation" ADD CONSTRAINT "BandInvitation_bandId_fkey" FOREIGN KEY ("bandId") REFERENCES "Band"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Member" ADD CONSTRAINT "Member_bandId_fkey" FOREIGN KEY ("bandId") REFERENCES "Band"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Member" ADD CONSTRAINT "Member_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Song" ADD CONSTRAINT "Song_bandId_fkey" FOREIGN KEY ("bandId") REFERENCES "Band"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -107,4 +128,8 @@ ALTER TABLE "Song" ADD CONSTRAINT "Song_bandId_fkey" FOREIGN KEY ("bandId") REFE
 ALTER TABLE "SongVersion" ADD CONSTRAINT "SongVersion_songId_fkey" FOREIGN KEY ("songId") REFERENCES "Song"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "SongVersion" ADD CONSTRAINT "SongVersion_uploadedBy_fkey" FOREIGN KEY ("uploadedBy") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "Event" ADD CONSTRAINT "Event_bandId_fkey" FOREIGN KEY ("bandId") REFERENCES "Band"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+

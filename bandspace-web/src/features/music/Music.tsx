@@ -8,58 +8,19 @@ import React, { useState } from "react";
 import { SongDialog } from "./components/SongDialog";
 import { SongList } from "./components/SongList";
 import { useSongsContext } from "./context/SongsContext";
-import { useSongUpload } from "./hooks/useSongUpload";
-import { SongStatus, VersionType } from "./types";
+import { SongStatus } from "./types";
 
 export const Music: React.FC = () => {
-  const { songs, isLoading, error, addSong, refreshSongs } = useSongsContext();
-  const { uploadVersion } = useSongUpload();
+  const { songs, isLoading, error, addSong } = useSongsContext();
   const [filter, setFilter] = useState<SongStatus | "ALL">("ALL");
-
-  const handleCreateSong = async (data: {
-    title: string;
-    status: SongStatus;
-    bpm?: number;
-    key?: string;
-    file?: File;
-    versionType?: VersionType;
-  }) => {
-    try {
-      // 1. Utwórz utwór (rekord w bazie)
-      const newSong = await addSong({
-        title: data.title,
-        status: data.status,
-        bpm: data.bpm,
-        key: data.key,
-      });
-
-      // 2. Jeśli dodano plik, prześlij go i utwórz wersję
-      if (data.file && newSong.id) {
-        try {
-          await uploadVersion(newSong.bandId, newSong.id, data.file, {
-            name: data.file.name, // Domyślna nazwa wersji to nazwa pliku
-            type: data.versionType || "DEMO",
-            changelog: "Wersja początkowa (utworzona wraz z utworem)",
-          });
-          // 3. Odśwież listę, aby pobrać nowo utworzoną wersję
-          await refreshSongs();
-        } catch (uploadErr) {
-          console.error(
-            "Utwór utworzony, ale błąd uploadu wersji:",
-            uploadErr
-          );
-          // Tutaj można dodać Toast z informacją o błędzie uploadu
-        }
-      }
-    } catch (err) {
-      console.error("Błąd tworzenia utworu:", err);
-      throw err; // Rzuć dalej, aby formularz obsłużył błąd
-    }
-  };
 
   const filteredSongs = songs.filter((song) =>
     filter === "ALL" ? true : song.status === filter
   );
+
+  const handleCreateSong = async (data: any) => {
+    await addSong(data);
+  };
 
   const actions = (
     <div className="flex items-center gap-4">

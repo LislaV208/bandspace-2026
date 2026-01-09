@@ -6,95 +6,92 @@ datasource db {
   provider = "postgresql"
 }
 
-// Użytkownik (Mapowanie z Firebase Auth)
 model User {
-  id          String   @id // Firebase UID
-  email       String   @unique
-  displayName String?
-  photoURL    String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  memberships Member[] // Relacja do zespołów
+  id               String        @id
+  email            String        @unique
+  displayName      String?
+  photoURL         String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  memberships      Member[]
   uploadedVersions SongVersion[]
 }
 
-// Zespół
 model Band {
-  id        String   @id @default(uuid())
-  name      String
-  // slug usunięty - identyfikacja po ID (Workspace Model)
-  createdAt DateTime @default(now())
-
-  members     Member[]
+  id          String           @id @default(uuid())
+  name        String
+  createdAt   DateTime         @default(now())
   invitations BandInvitation[]
-  songs       Song[]
   events      Event[]
+  members     Member[]
+  songs       Song[]
 }
 
-// Zaproszenie do zespołu
 model BandInvitation {
   id        String   @id @default(uuid())
   token     String   @unique
   bandId    String
-  band      Band     @relation(fields: [bandId], references: [id])
-  
   expiresAt DateTime
   usedCount Int      @default(0)
-  
   createdAt DateTime @default(now())
+  band      Band     @relation(fields: [bandId], references: [id])
 }
 
-// Członek zespołu (Rola)
 model Member {
-  id   String @id @default(uuid())
-  role Role   @default(MEMBER)
-
+  id     String @id @default(uuid())
+  role   Role   @default(MEMBER)
   userId String
-  user   User   @relation(fields: [userId], references: [id])
-
   bandId String
   band   Band   @relation(fields: [bandId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
 
   @@unique([userId, bandId])
 }
 
-enum Role {
-  ADMIN // Może edytować skład, usuwać zespół
-  MEMBER // Może dodawać utwory, edytować kalendarz
-  GUEST // Tylko odczyt
-}
-
-// Muzyka (Repertuar)
 model Song {
-  id     String     @id @default(uuid())
-  title  String
-  status SongStatus @default(IN_PROGRESS)
-  bpm    Int?
-  key    String?
-  lyrics String?    @db.Text
-
-  bandId String
-  band   Band   @relation(fields: [bandId], references: [id])
-
-  versions  SongVersion[]
+  id        String        @id @default(uuid())
+  title     String
+  status    SongStatus    @default(IN_PROGRESS)
+  bpm       Int?
+  key       String?
+  lyrics    String?
+  bandId    String
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
+  band      Band          @relation(fields: [bandId], references: [id])
+  versions  SongVersion[]
 }
 
 model SongVersion {
-  id        String      @id @default(uuid())
-  name      String // np. "V1", "Live recording"
-  fileUrl   String // URL do Storage
-  type      VersionType @default(DEMO)
-  changelog String?
+  id         String      @id @default(uuid())
+  name       String
+  fileUrl    String
+  type       VersionType @default(DEMO)
+  changelog  String?
+  songId     String
+  uploadedBy String
+  createdAt  DateTime    @default(now())
+  song       Song        @relation(fields: [songId], references: [id], onDelete: Cascade)
+  user       User        @relation(fields: [uploadedBy], references: [id])
+}
 
-  songId String
-  song   Song   @relation(fields: [songId], references: [id])
+model Event {
+  id            String      @id @default(uuid())
+  type          EventType
+  name          String?
+  location      String?
+  startDateTime DateTime
+  endDateTime   DateTime?
+  status        EventStatus @default(CONFIRMED)
+  notes         String?
+  bandId        String
+  band          Band        @relation(fields: [bandId], references: [id])
+}
 
-  uploadedBy String // UID użytkownika
-  user       User   @relation(fields: [uploadedBy], references: [id])
-  createdAt  DateTime @default(now())
+enum Role {
+  ADMIN
+  MEMBER
+  GUEST
 }
 
 enum SongStatus {
@@ -108,23 +105,6 @@ enum VersionType {
   REHEARSAL
   MIX
   MASTER
-}
-
-// Kalendarz (Wydarzenia)
-model Event {
-  id       String    @id @default(uuid())
-  type     EventType
-  name     String? // Np. "Koncert w Starym Klasztorze"
-  location String?
-
-  startDateTime DateTime
-  endDateTime   DateTime?
-
-  status EventStatus @default(CONFIRMED)
-  notes  String?     @db.Text
-
-  bandId String
-  band   Band   @relation(fields: [bandId], references: [id])
 }
 
 enum EventType {
