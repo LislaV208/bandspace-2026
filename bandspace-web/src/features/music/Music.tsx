@@ -63,7 +63,6 @@ export const Music: React.FC = () => {
   return (
     <AppPage
       title="Muzyka"
-      subtitle="Zarządzaj repertuarem i wersjami utworów."
       icon={<MusicIcon />}
       actions={actions}
       isLoading={isLoading}
