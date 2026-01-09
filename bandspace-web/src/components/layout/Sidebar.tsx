@@ -76,17 +76,11 @@ export const Sidebar: React.FC = () => {
           </div>
 
           {/* 2. Workspace Selector */}
-
           <div className="px-4 py-2">
             <WorkspaceSwitcher />
           </div>
 
-          {/* Spacer for Mobile Header */}
-
-          <div className="h-16 lg:hidden" />
-
           {/* Navigation */}
-
           <div className="flex-1 px-4 mt-2 flex flex-col gap-2 overflow-y-auto">
             <nav className="space-y-1">
               {menuItems.map((item) => {
