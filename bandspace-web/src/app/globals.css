@@ -155,3 +155,7 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+html, body {
+  overscroll-behavior-y: none;
+}

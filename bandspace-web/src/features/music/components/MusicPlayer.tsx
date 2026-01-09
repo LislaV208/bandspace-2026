@@ -28,7 +28,9 @@ export const MusicPlayer: React.FC = () => {
           <MusicIcon className="text-slate-500" size={24} />
         </div>
         <div className="flex flex-col overflow-hidden">
-          <span className="text-white font-bold truncate">{displayTrack.song.title}</span>
+          <span className="text-white font-bold truncate">
+            {displayTrack.song.title}
+          </span>
           <span className="text-xs text-slate-400 truncate">
             {displayTrack.version.name}
           </span>
@@ -38,7 +40,10 @@ export const MusicPlayer: React.FC = () => {
       {/* 2. Controls */}
       <div className="flex flex-col items-center justify-center w-1/3 gap-1">
         <div className="flex items-center gap-6">
-          <button className="text-slate-400 hover:text-white transition-colors" disabled={!currentTrack}>
+          <button
+            className="text-slate-400 hover:text-white transition-colors"
+            disabled={!currentTrack}
+          >
             <SkipBack size={20} />
           </button>
 
@@ -50,11 +55,14 @@ export const MusicPlayer: React.FC = () => {
             {isPlaying ? (
               <Pause size={20} fill="currentColor" />
             ) : (
-              <Play size={20} fill="currentColor" className="ml-1" />
+              <Play size={20} fill="currentColor" className="ml-0.3" />
             )}
           </button>
 
-          <button className="text-slate-400 hover:text-white transition-colors" disabled={!currentTrack}>
+          <button
+            className="text-slate-400 hover:text-white transition-colors"
+            disabled={!currentTrack}
+          >
             <SkipForward size={20} />
           </button>
         </div>

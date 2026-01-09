@@ -150,8 +150,8 @@ export const Sidebar: React.FC = () => {
 
           {/* Footer/User Profile */}
 
-          <div className="p-4 border-t border-slate-800 bg-[#0F172A]/50">
-            <div className="flex items-center gap-3">
+          <div className="h-20 flex items-center px-4 border-t border-slate-800 bg-[#0F172A]/50">
+            <div className="flex items-center gap-3 w-full">
               {avatarUrl ? (
                 <img
                   src={avatarUrl}
