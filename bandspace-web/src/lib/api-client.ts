@@ -1,16 +1,16 @@
-import { getToken } from "@/services/auth.service";
-
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 interface RequestOptions extends RequestInit {
   headers?: Record<string, string>;
 }
 
+let tokenProvider: () => Promise<string | null> = async () => null;
+
 async function request<T>(
   endpoint: string,
   options: RequestOptions = {}
 ): Promise<T> {
-  const token = await getToken();
+  const token = await tokenProvider();
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -46,21 +46,21 @@ export const api = {
   get: <T>(endpoint: string, options?: RequestOptions) =>
     request<T>(endpoint, { ...options, method: "GET" }),
 
-  post: <T>(endpoint: string, body: any, options?: RequestOptions) =>
+  post: <T>(endpoint: string, body: unknown, options?: RequestOptions) =>
     request<T>(endpoint, {
       ...options,
       method: "POST",
       body: JSON.stringify(body),
     }),
 
-  patch: <T>(endpoint: string, body: any, options?: RequestOptions) =>
+  patch: <T>(endpoint: string, body: unknown, options?: RequestOptions) =>
     request<T>(endpoint, {
       ...options,
       method: "PATCH",
       body: JSON.stringify(body),
     }),
 
-  put: <T>(endpoint: string, body: any, options?: RequestOptions) =>
+  put: <T>(endpoint: string, body: unknown, options?: RequestOptions) =>
     request<T>(endpoint, {
       ...options,
       method: "PUT",
@@ -69,4 +69,8 @@ export const api = {
 
   delete: <T>(endpoint: string, options?: RequestOptions) =>
     request<T>(endpoint, { ...options, method: "DELETE" }),
+
+  setTokenProvider: (provider: () => Promise<string | null>) => {
+    tokenProvider = provider;
+  },
 };

@@ -109,10 +109,7 @@ export const AddVersionDialog: React.FC<AddVersionDialogProps> = ({
           />
         </div>
 
-        <AppFormButton
-          isLoading={uploadState.isUploading}
-          disabled={!file}
-        >
+        <AppFormButton isLoading={uploadState.isUploading} disabled={!file}>
           {uploadState.isUploading
             ? `Przesyłanie... ${Math.round(uploadState.progress)}%`
             : "Dodaj wersję"}

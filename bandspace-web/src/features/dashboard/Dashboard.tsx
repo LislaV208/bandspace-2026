@@ -6,6 +6,8 @@ import React from "react";
 
 export const Dashboard: React.FC = () => {
   return (
-    <AppPage title="Pulpit" icon={<LayoutDashboard />} children={undefined} />
+    <AppPage title="Pulpit" icon={<LayoutDashboard />}>
+      {""}
+    </AppPage>
   );
 };

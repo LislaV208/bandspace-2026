@@ -1,9 +1,13 @@
+import { getErrorMessage } from "@/lib/errors";
 import { initAdmin } from "@/lib/firebase-admin";
-import { SESSION_COOKIE_LIFETIME, SESSION_COOKIE_NAME } from "@/lib/constants";
+import { SESSION_COOKIE_NAME } from "@/lib/routes";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
+  // 2 weeks in milliseconds
+  const SESSION_COOKIE_LIFETIME = 60 * 60 * 24 * 14 * 1000;
+
   try {
     const { idToken } = await request.json();
     const admin = await initAdmin();
@@ -26,8 +30,10 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    console.error("Login API Error:", error);
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  } catch (error) {
+    return NextResponse.json(
+      { error: getErrorMessage(error) },
+      { status: 401 }
+    );
   }
 }

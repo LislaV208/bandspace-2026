@@ -12,8 +12,9 @@ import React from "react";
 import { useMusicPlayer } from "../context/MusicPlayerContext";
 
 export const MusicPlayer: React.FC = () => {
-  const { currentTrack, isPlaying, togglePlay, currentTime, duration, seek } = useMusicPlayer();
-  
+  const { currentTrack, isPlaying, togglePlay, currentTime, duration, seek } =
+    useMusicPlayer();
+
   // Local state for scrubbing (przewijanie)
   const [isDragging, setIsDragging] = React.useState(false);
   const [dragValue, setDragValue] = React.useState(0);
@@ -55,9 +56,7 @@ export const MusicPlayer: React.FC = () => {
           <MusicIcon className="text-slate-500" size={24} />
         </div>
         <div className="flex flex-col overflow-hidden">
-          <span className="text-white font-bold truncate">
-            {song.title}
-          </span>
+          <span className="text-white font-bold truncate">{song.title}</span>
           <span className="text-xs text-slate-400 truncate">
             {version.name}
           </span>
@@ -67,9 +66,7 @@ export const MusicPlayer: React.FC = () => {
       {/* 2. Controls */}
       <div className="flex flex-col items-center justify-center w-1/3 gap-1">
         <div className="flex items-center gap-6">
-          <button
-            className="text-slate-400 hover:text-white transition-colors"
-          >
+          <button className="text-slate-400 hover:text-white transition-colors">
             <SkipBack size={20} />
           </button>
 
@@ -84,25 +81,25 @@ export const MusicPlayer: React.FC = () => {
             )}
           </button>
 
-          <button
-            className="text-slate-400 hover:text-white transition-colors"
-          >
+          <button className="text-slate-400 hover:text-white transition-colors">
             <SkipForward size={20} />
           </button>
         </div>
-        
+
         {/* Progress Bar & Time */}
         <div className="w-full max-w-[400px] flex items-center gap-3 text-xs text-slate-400 font-medium">
-          <span className="w-10 text-right tabular-nums">{formatTime(displayTime)}</span>
-          
+          <span className="w-10 text-right tabular-nums">
+            {formatTime(displayTime)}
+          </span>
+
           <div className="relative flex-1 h-5 flex items-center group">
-             {/* Background Track */}
+            {/* Background Track */}
             <div className="absolute inset-x-0 h-1 bg-slate-800 rounded-full overflow-hidden">
-               {/* Progress Fill */}
-               <div 
-                 className="h-full bg-brand-500" 
-                 style={{ width: `${progressPercent}%` }}
-               />
+              {/* Progress Fill */}
+              <div
+                className="h-full bg-brand-500"
+                style={{ width: `${progressPercent}%` }}
+              />
             </div>
 
             {/* Range Input (Invisible but interactive) */}
@@ -116,11 +113,14 @@ export const MusicPlayer: React.FC = () => {
               onTouchEnd={handleSeekEnd}
               className="absolute inset-0 w-full opacity-0 cursor-pointer z-10"
             />
-            
+
             {/* Thumb (Visible on hover/active) */}
-            <div 
+            <div
               className="absolute h-3 w-3 bg-white rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
-              style={{ left: `${progressPercent}%`, transform: 'translateX(-50%)' }}
+              style={{
+                left: `${progressPercent}%`,
+                transform: "translateX(-50%)",
+              }}
             />
           </div>
 

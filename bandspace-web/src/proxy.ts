@@ -1,34 +1,51 @@
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
-import { SESSION_COOKIE_NAME } from '@/lib/constants';
+import {
+  isPublicRoute,
+  LOGIN_ROUTE,
+  ROOT_ROUTE,
+  SESSION_COOKIE_NAME,
+} from "@/lib/routes";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 
 export async function proxy(request: NextRequest) {
   const session = request.cookies.get(SESSION_COOKIE_NAME);
   const { pathname } = request.nextUrl;
 
-  // 1. Public routes (no auth needed)
-  if (
-    pathname === '/login' || 
-    pathname.startsWith('/invite') || 
-    pathname.startsWith('/api') || 
-    pathname.startsWith('/_next') || 
-    pathname.includes('.')
-  ) {
-    // If user is logged in and tries to go to login, redirect to dashboard
-    if (pathname === '/login' && session) {
-      return NextResponse.redirect(new URL('/', request.url));
+  const isPublic = isPublicRoute(pathname);
+
+  console.log(
+    "Proxying request:",
+    pathname,
+    session ? "Logged In" : "Logged Out"
+  );
+
+  // 1. Public Routes Logic
+  if (isPublic) {
+    // Edge Case: Zalogowany użytkownik wchodzi na /login -> przekieruj na Dashboard
+    if (pathname === LOGIN_ROUTE && session) {
+      console.log("Redirecting to Dashboard");
+      return NextResponse.redirect(new URL(ROOT_ROUTE, request.url));
     }
+    console.log("Public Route");
     return NextResponse.next();
   }
 
-  // 2. Protected routes
+  // 2. Protected Routes Logic
   if (!session) {
-    return NextResponse.redirect(new URL('/login', request.url));
+    const loginUrl = new URL(LOGIN_ROUTE, request.url);
+    // Opcjonalnie: dodaj returnUrl, żeby wrócić po zalogowaniu
+    // loginUrl.searchParams.set("returnUrl", pathname);
+
+    console.log("Redirecting to Login");
+
+    return NextResponse.redirect(loginUrl);
   }
 
+  console.log("Protected Route");
   return NextResponse.next();
 }
 
+// Config pozostaje bez zmian - to optymalizacja dla Next.js, żeby nie odpalać funkcji na assetach
 export const config = {
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
 };

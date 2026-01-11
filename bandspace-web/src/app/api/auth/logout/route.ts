@@ -1,4 +1,4 @@
-import { SESSION_COOKIE_NAME } from "@/lib/constants";
+import { SESSION_COOKIE_NAME } from "@/lib/routes";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 

@@ -1,8 +1,7 @@
 "use client";
 
 import { Logo } from "@/components/Logo";
-import { useAuth } from "@/context/AuthContext";
-import { WorkspaceSwitcher } from "@/features/workspace/components/WorkspaceSwitcher";
+import { useAuthStore } from "@/features/auth/auth.store";
 import { clsx } from "clsx";
 import { LayoutDashboard, LogOut, Menu, Music, Users, X } from "lucide-react";
 import Link from "next/link";
@@ -13,7 +12,10 @@ export const Sidebar: React.FC = () => {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const { user: contextUser, logout } = useAuth();
+  // const { user: contextUser, logout } = useAuth();
+  const logout = useAuthStore((state) => state.logout);
+
+  const contextUser = null;
 
   // Use sticky user state to prevent profile flash during logout
   const lastUser = useRef(contextUser);
@@ -76,9 +78,7 @@ export const Sidebar: React.FC = () => {
           </div>
 
           {/* 2. Workspace Selector */}
-          <div className="px-4 py-2">
-            <WorkspaceSwitcher />
-          </div>
+          <div className="px-4 py-2">{/* <WorkspaceSwitcher /> */}</div>
 
           {/* Navigation */}
           <div className="flex-1 px-4 mt-2 flex flex-col gap-2 overflow-y-auto">
