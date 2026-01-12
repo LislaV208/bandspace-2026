@@ -2,11 +2,11 @@
 
 import { AppCard, AppCardContent } from "@/components/AppCard";
 import { Logo } from "@/components/Logo";
-import { useAuthStore } from "@/features/auth/auth.store";
+import { useAuthSessionStore } from "@/features/auth/stores/auth-session.store";
 import React from "react";
 
 export const Login: React.FC = () => {
-  const { loginWithGoogle, isLoading } = useAuthStore();
+  const { loginWithGoogle, isLoading } = useAuthSessionStore();
 
   return (
     <AppCard className="w-full border-slate-800 bg-[#0b1120]">

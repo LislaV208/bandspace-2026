@@ -1,4 +1,4 @@
-import { AuthGuard } from "@/features/auth/components/AuthGuard";
+import { AuthGuard } from "@/components/AuthUserGuard";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -18,29 +18,12 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // const user = await getUserProfileServer();
-  // const cookieStore = await cookies();
-  // const session = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  // const lastBandId = cookieStore.get("lastBandId")?.value;
-
-  // const authListener = useAuthStore((state) => state.listenToAuthChanges);
-
-  // useEffect(() => {
-  //   api.setTokenProvider(() => authService.getToken());
-  //   const unsubscribe = authListener();
-
-  //   return () => unsubscribe();
-  // }, [authListener]);
-
   return (
     <html lang="pl" suppressHydrationWarning className="dark">
       <body
         className={`${inter.variable} antialiased min-h-screen bg-background text-foreground`}
       >
         <AuthGuard> {children} </AuthGuard>
-        {/* <Providers initialUser={user} initialBandId={lastBandId}> */}
-        {/* {children} */}
-        {/* </Providers> */}
       </body>
     </html>
   );

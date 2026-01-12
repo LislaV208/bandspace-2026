@@ -1,7 +1,8 @@
 "use client";
 
 import { Logo } from "@/components/Logo";
-import { useAuthStore } from "@/features/auth/auth.store";
+import { useAuthSessionStore } from "@/features/auth/stores/auth-session.store";
+import { useUserProfileStore } from "@/features/user-profile/stores/user-profile.store";
 import { clsx } from "clsx";
 import { LayoutDashboard, LogOut, Menu, Music, Users, X } from "lucide-react";
 import Link from "next/link";
@@ -12,17 +13,15 @@ export const Sidebar: React.FC = () => {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // const { user: contextUser, logout } = useAuth();
-  const logout = useAuthStore((state) => state.logout);
-
-  const contextUser = null;
+  const logout = useAuthSessionStore((state) => state.logout);
+  const profile = useUserProfileStore((state) => state.data);
 
   // Use sticky user state to prevent profile flash during logout
-  const lastUser = useRef(contextUser);
-  if (contextUser) {
-    lastUser.current = contextUser;
+  const lastProfile = useRef(profile);
+  if (profile) {
+    lastProfile.current = profile;
   }
-  const user = contextUser || lastUser.current;
+  const user = profile || lastProfile.current;
 
   const menuItems = [
     { href: "/", label: "Pulpit", icon: <LayoutDashboard size={20} /> },
