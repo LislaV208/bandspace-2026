@@ -2,26 +2,20 @@
 
 import { Logo } from "@/components/Logo";
 import { useAuthSessionStore } from "@/features/auth/stores/auth-session.store";
+import { BandSwitcher } from "@/features/bands/BandSwitcher";
 import { useUserProfileStore } from "@/features/user-profile/stores/user-profile.store";
 import { clsx } from "clsx";
 import { LayoutDashboard, LogOut, Menu, Music, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import React, { useRef, useState } from "react";
+import React, {  useState } from "react";
 
 export const Sidebar: React.FC = () => {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const logout = useAuthSessionStore((state) => state.logout);
-  const profile = useUserProfileStore((state) => state.data);
-
-  // Use sticky user state to prevent profile flash during logout
-  const lastProfile = useRef(profile);
-  if (profile) {
-    lastProfile.current = profile;
-  }
-  const user = profile || lastProfile.current;
+  const user = useUserProfileStore((state) => state.data);  
 
   const menuItems = [
     { href: "/", label: "Pulpit", icon: <LayoutDashboard size={20} /> },
@@ -77,7 +71,7 @@ export const Sidebar: React.FC = () => {
           </div>
 
           {/* 2. Workspace Selector */}
-          <div className="px-4 py-2">{/* <WorkspaceSwitcher /> */}</div>
+          <div className="px-4 py-2"><BandSwitcher /></div>
 
           {/* Navigation */}
           <div className="flex-1 px-4 mt-2 flex flex-col gap-2 overflow-y-auto">

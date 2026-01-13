@@ -1,15 +1,16 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
+import { useUserProfileStore } from '@/features/user-profile/stores/user-profile.store';
 
 export default function OnboardingLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { user, isLoading } = useAuth();
+  const user = useUserProfileStore((s) => s.data);
+  const isLoading = useUserProfileStore((s) => s.isLoading);
   const router = useRouter();
 
   useEffect(() => {
