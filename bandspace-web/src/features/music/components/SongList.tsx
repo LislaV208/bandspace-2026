@@ -1,27 +1,27 @@
 "use client";
 
-import { AppBadge } from "@/components/AppBadge";
+import { AppBadge, BadgeVariant } from "@/components/AppBadge";
 import { cn } from "@/lib/utils";
 import { Clock, Hash, Pause, Play } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 import { useMusicPlayer } from "../context/MusicPlayerContext";
-import { Song } from "../types";
+import { Song, SongStatus } from "../types";
 
 interface SongListProps {
   songs: Song[];
 }
 
-const statusConfig: Record<
-  string,
-  { label: string; variant: "success" | "warning" | "neutral" }
-> = {
+const statusConfig: Record<SongStatus, { label: string; variant: BadgeVariant }> = {
   READY: { label: "Gotowy", variant: "success" },
   IN_PROGRESS: { label: "W trakcie", variant: "warning" },
   SKETCH: { label: "Szkic", variant: "neutral" },
 };
 
-const DEFAULT_STATUS = { label: "Nieznany", variant: "neutral" as const };
+const DEFAULT_STATUS: { label: string; variant: BadgeVariant } = {
+  label: "Nieznany",
+  variant: "neutral",
+};
 
 export const SongList: React.FC<SongListProps> = ({ songs }) => {
   const { playTrack, currentTrack, isPlaying } = useMusicPlayer();
@@ -111,7 +111,7 @@ export const SongList: React.FC<SongListProps> = ({ songs }) => {
                   </Link>
                 </td>
                 <td className="px-6 py-4 hidden md:table-cell">
-                  <AppBadge variant={config.variant as any}>
+                  <AppBadge variant={config.variant}>
                     {config.label}
                   </AppBadge>
                 </td>

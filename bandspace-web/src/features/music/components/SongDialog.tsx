@@ -6,7 +6,7 @@ import { AppFormButton } from "@/components/AppFormButton";
 import { FormInput } from "@/components/FormInput";
 import { useFileDragDrop } from "@/hooks/useFileDragDrop";
 import { formatFileNameToTitle } from "@/lib/files";
-import React, { useEffect, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Song, SongStatus, VersionType } from "../types";
 import { SongDropzone } from "./SongDropzone";
 import { SongStatusSelector } from "./SongStatusSelector";
@@ -46,12 +46,20 @@ export const SongDialog: React.FC<SongDialogProps> = ({
   const isOpen = isControlled ? open : internalOpen;
   const setIsOpen = isControlled ? onOpenChange : setInternalOpen;
 
-  const [songTitle, setSongTitle] = useState(initialData?.title || "");
-  const [status, setStatus] = useState<SongStatus>(
-    initialData?.status || "IN_PROGRESS"
+  const initialFormState = useMemo(
+    () => ({
+      title: initialData?.title || "",
+      status: initialData?.status || "IN_PROGRESS",
+      bpm: initialData?.bpm?.toString() || "",
+      key: initialData?.key || "",
+    }),
+    [initialData],
   );
-  const [bpm, setBpm] = useState(initialData?.bpm?.toString() || "");
-  const [key, setKey] = useState(initialData?.key || "");
+
+  const [songTitle, setSongTitle] = useState(initialFormState.title);
+  const [status, setStatus] = useState<SongStatus>(initialFormState.status);
+  const [bpm, setBpm] = useState(initialFormState.bpm);
+  const [key, setKey] = useState(initialFormState.key);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -59,19 +67,21 @@ export const SongDialog: React.FC<SongDialogProps> = ({
   const [file, setFile] = useState<File | null>(null);
   const [versionType, setVersionType] = useState<VersionType>("DEMO");
 
-  // Reset form when dialog opens or initialData changes
-  useEffect(() => {
-    if (isOpen) {
-      setSongTitle(initialData?.title || "");
-      setStatus(initialData?.status || "IN_PROGRESS");
-      setBpm(initialData?.bpm?.toString() || "");
-      setKey(initialData?.key || "");
-      setFile(null);
-      setVersionType("DEMO");
-      setIsSubmitting(false);
-      setErrorMessage(null);
-    }
-  }, [isOpen, initialData]);
+  const resetForm = () => {
+    setSongTitle(initialFormState.title);
+    setStatus(initialFormState.status);
+    setBpm(initialFormState.bpm);
+    setKey(initialFormState.key);
+    setFile(null);
+    setVersionType("DEMO");
+    setIsSubmitting(false);
+    setErrorMessage(null);
+  };
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (nextOpen) resetForm();
+    setIsOpen(nextOpen);
+  };
 
   const handleFileSelect = (selectedFile: File) => {
     setFile(selectedFile);
@@ -115,7 +125,7 @@ export const SongDialog: React.FC<SongDialogProps> = ({
       description={description}
       trigger={trigger}
       open={isOpen}
-      onOpenChange={setIsOpen}
+      onOpenChange={handleOpenChange}
       contentClassName="sm:max-w-[600px]"
     >
       <form onSubmit={handleSubmit} className="space-y-6">

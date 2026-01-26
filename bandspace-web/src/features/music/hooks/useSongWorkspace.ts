@@ -1,5 +1,5 @@
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getSong } from "../api/songs.api";
 import { useSongsContext } from "../context/SongsContext";
 import { Song, UpdateSongData } from "../types";
@@ -26,12 +26,17 @@ export const useSongWorkspace = (
   const [song, setSong] = useState<Song | null>(initialSong || null);
   const [isLoading, setIsLoading] = useState(!initialSong);
   const [error, setError] = useState<string | null>(null);
+  const songRef = useRef<Song | null>(initialSong || null);
+
+  useEffect(() => {
+    songRef.current = song;
+  }, [song]);
 
   const fetchSong = useCallback(async () => {
     if (!bandId) return;
 
     // Only set loading if we don't have data
-    if (!song) setIsLoading(true);
+    if (!songRef.current) setIsLoading(true);
 
     try {
       setError(null);
@@ -39,13 +44,13 @@ export const useSongWorkspace = (
       setSong(songData);
     } catch (err) {
       console.error(err);
-      if (!song) {
+      if (!songRef.current) {
         setError("Nie udało się pobrać danych utworu.");
       }
     } finally {
       setIsLoading(false);
     }
-  }, [bandId, songId]); // song dependency removed to avoid loops
+  }, [bandId, songId]);
 
   useEffect(() => {
     fetchSong();

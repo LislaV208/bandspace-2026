@@ -5,6 +5,7 @@ import { AppFormButton } from "@/components/AppFormButton";
 import { AppLoadingContent } from "@/components/AppLoadingContent";
 import { Logo } from "@/components/Logo";
 import { MusicIcon } from "lucide-react";
+import Image from "next/image";
 import React from "react";
 import { useInvitation } from "./hooks/useInvitation";
 
@@ -71,11 +72,16 @@ export const Invitations: React.FC<InvitationsProps> = ({ token }) => {
           {user && (
             <div className="flex items-center gap-3 p-4 bg-[#0F172A]/50 border border-slate-800 rounded-xl">
               {avatarUrl ? (
-                <img
-                  src={avatarUrl}
-                  alt="Avatar"
-                  className="w-10 h-10 rounded-full border border-brand-500/20"
-                />
+                <div className="relative w-10 h-10 rounded-full border border-brand-500/20 overflow-hidden">
+                  <Image
+                    src={avatarUrl}
+                    alt="Avatar"
+                    fill
+                    sizes="40px"
+                    className="object-cover"
+                    unoptimized
+                  />
+                </div>
               ) : (
                 <div className="w-10 h-10 rounded-full bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-xs font-bold text-brand-400 shrink-0">
                   {getInitials(displayName)}

@@ -5,10 +5,10 @@ import { AppDialog } from "@/components/AppDialog";
 import { AppErrorMessage } from "@/components/AppErrorMessage";
 import { AppFormButton } from "@/components/AppFormButton";
 import { FormInput } from "@/components/FormInput";
-import { useBand } from "@/context/BandContext";
+import { useBand } from "@/features/bands/band-session.store";
 import { useFileDragDrop } from "@/hooks/useFileDragDrop";
 import { Plus } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useSongsContext } from "../context/SongsContext";
 import { VersionType } from "../types";
 import { SongDropzone } from "./SongDropzone";
@@ -31,14 +31,16 @@ export const AddVersionDialog: React.FC<AddVersionDialogProps> = ({
   const [type, setType] = useState<VersionType>("DEMO");
   const [changelog, setChangelog] = useState("");
 
-  // Reset form when dialog opens
-  useEffect(() => {
-    if (open) {
-      setFile(null);
-      setType("DEMO");
-      setChangelog("");
-    }
-  }, [open]);
+  const resetForm = () => {
+    setFile(null);
+    setType("DEMO");
+    setChangelog("");
+  };
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (nextOpen) resetForm();
+    setOpen(nextOpen);
+  };
 
   const handleFileSelect = (selectedFile: File) => {
     setFile(selectedFile);
@@ -84,7 +86,7 @@ export const AddVersionDialog: React.FC<AddVersionDialogProps> = ({
         </AppActionButton>
       }
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={handleOpenChange}
       contentClassName="sm:max-w-[500px]"
     >
       <form onSubmit={handleSubmit} className="space-y-6">

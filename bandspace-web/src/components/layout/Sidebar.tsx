@@ -6,9 +6,10 @@ import { BandSwitcher } from "@/features/bands/BandSwitcher";
 import { useUserProfileStore } from "@/features/user-profile/stores/user-profile.store";
 import { clsx } from "clsx";
 import { LayoutDashboard, LogOut, Menu, Music, Users, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import React, {  useState } from "react";
+import React, { useState } from "react";
 
 export const Sidebar: React.FC = () => {
   const pathname = usePathname();
@@ -146,11 +147,16 @@ export const Sidebar: React.FC = () => {
           <div className="h-20 flex items-center px-4 border-t border-slate-800 bg-[#0F172A]/50">
             <div className="flex items-center gap-3 w-full">
               {avatarUrl ? (
-                <img
-                  src={avatarUrl}
-                  alt="Avatar"
-                  className="w-10 h-10 rounded-full border border-brand-500/20"
-                />
+                <div className="relative w-10 h-10 rounded-full border border-brand-500/20 overflow-hidden">
+                  <Image
+                    src={avatarUrl}
+                    alt="Avatar"
+                    fill
+                    sizes="40px"
+                    className="object-cover"
+                    unoptimized
+                  />
+                </div>
               ) : (
                 <div className="w-10 h-10 rounded-full bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-xs font-bold text-brand-400 shrink-0">
                   {getInitials(displayName)}

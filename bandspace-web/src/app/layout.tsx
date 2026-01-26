@@ -23,7 +23,7 @@ export default async function RootLayout({
       <body
         className={`${inter.variable} antialiased min-h-screen bg-background text-foreground`}
       >
-        <AuthGuard> {children} </AuthGuard>
+        <AuthGuard>{children}</AuthGuard>
       </body>
     </html>
   );

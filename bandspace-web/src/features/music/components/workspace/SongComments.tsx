@@ -12,7 +12,10 @@ export const SongComments: React.FC<SongCommentsProps> = ({ songId }) => {
   // W przyszłości tutaj dojdzie useSongComments hook
 
   return (
-    <div className="lg:col-span-1 bg-slate-900/50 border border-slate-800 rounded-xl flex flex-col overflow-hidden h-full min-h-[400px]">
+    <div
+      data-song-id={songId}
+      className="lg:col-span-1 bg-slate-900/50 border border-slate-800 rounded-xl flex flex-col overflow-hidden h-full min-h-[400px]"
+    >
       <div className="p-4 border-b border-slate-800 bg-slate-900/80 flex items-center gap-2">
         <MessageSquare size={16} className="text-brand-500" />
         <h2 className="font-bold text-white text-sm uppercase tracking-wider">

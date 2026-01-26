@@ -2,7 +2,7 @@ import { AppActionButton } from "@/components/AppActionButton";
 import { AppDialog } from "@/components/AppDialog";
 import { AppErrorMessage } from "@/components/AppErrorMessage";
 import { AppLoader } from "@/components/AppLoader";
-import { useBand } from "@/context/BandContext";
+import { useBand } from "@/features/bands/band-session.store";
 import { cn } from "@/lib/utils";
 import { Plus } from "lucide-react";
 import React from "react";
@@ -30,7 +30,7 @@ export const InviteMemberModal: React.FC = () => {
       reset();
       generateLink(currentBand.id);
     }
-  }, [isOpen, currentBand?.id]);
+  }, [isOpen, currentBand?.id, generateLink, reset]);
 
   // Determine what to show in LinkDisplay
   // If loading, show a mock URL to reserve space.

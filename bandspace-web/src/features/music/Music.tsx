@@ -8,7 +8,7 @@ import React, { useState } from "react";
 import { SongDialog } from "./components/SongDialog";
 import { SongList } from "./components/SongList";
 import { useSongsContext } from "./context/SongsContext";
-import { SongStatus } from "./types";
+import { CreateSongData, SongStatus } from "./types";
 
 export const Music: React.FC = () => {
   const { songs, isLoading, error, addSong } = useSongsContext();
@@ -18,7 +18,7 @@ export const Music: React.FC = () => {
     filter === "ALL" ? true : song.status === filter
   );
 
-  const handleCreateSong = async (data: any) => {
+  const handleCreateSong = async (data: CreateSongData) => {
     await addSong(data);
   };
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from "next/image";
 import { cn } from '@/lib/utils';
 
 interface AppAvatarProps {
@@ -15,10 +16,13 @@ export const AppAvatar: React.FC<AppAvatarProps> = ({ src, alt, fallback, classN
       className
     )}>
       {src ? (
-        <img
+        <Image
           src={src}
           alt={alt || "Avatar"}
-          className="aspect-square h-full w-full object-cover"
+          fill
+          sizes="40px"
+          className="object-cover"
+          unoptimized
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center text-slate-300 font-medium">

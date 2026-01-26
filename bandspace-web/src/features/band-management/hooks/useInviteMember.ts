@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { getErrorMessage } from '@/lib/errors';
 import { createInvitation } from '../api/invitations';
 
 interface UseInviteMemberResult {
@@ -34,9 +35,9 @@ export const useInviteMember = (): UseInviteMemberResult => {
       setInvitationUrl(url);
       setDaysRemaining(invitation.daysRemaining);
       setUsedCount(invitation.usedCount);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to generate invitation:', err);
-      setError(err.message || 'Nie udało się wygenerować linku zaproszeniowego.');
+      setError(getErrorMessage(err) || 'Nie udało się wygenerować linku zaproszeniowego.');
     } finally {
       setIsLoading(false);
     }

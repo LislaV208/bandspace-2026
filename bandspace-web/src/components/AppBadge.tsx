@@ -10,7 +10,7 @@ interface AppBadgeProps {
 }
 
 export const AppBadge: React.FC<AppBadgeProps> = ({ children, variant = 'default', className }) => {
-  let baseStyles = "inline-flex items-center px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full border transition-colors whitespace-nowrap";
+  const baseStyles = "inline-flex items-center px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full border transition-colors whitespace-nowrap";
   let variantStyles = "";
 
   switch (variant) {

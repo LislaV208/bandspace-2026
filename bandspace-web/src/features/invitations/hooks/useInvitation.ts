@@ -3,7 +3,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { useBand } from '@/context/BandContext';
+import { useBand } from '@/features/bands/band-session.store';
+import { getErrorMessage } from '@/lib/errors';
 import * as invitationsApi from '../api/invitations-api';
 import { InvitationResponse } from '../api/invitations-api';
 
@@ -31,8 +32,8 @@ export const useInvitation = (token: string) => {
       setError(null);
       const data = await invitationsApi.getInvitation(token);
       setInvitation(data);
-    } catch (err: any) {
-      setError(err.message || 'Nie udało się pobrać danych zaproszenia.');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err) || 'Nie udało się pobrać danych zaproszenia.');
     } finally {
       setIsLoading(false);
     }
@@ -59,7 +60,7 @@ export const useInvitation = (token: string) => {
         setIsLoading(true);
         await loginWithGoogle();
         // loader will be disabled by the useEffect above once user is loaded
-      } catch (err) {
+      } catch {
         setIsLoading(false);
       }
       return;
@@ -82,8 +83,8 @@ export const useInvitation = (token: string) => {
       await refreshUser();
       setCurrentBandById(response.bandId);
       router.push('/');
-    } catch (err: any) {
-      setError(err.message || 'Wystąpił błąd podczas akceptowania zaproszenia.');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err) || 'Wystąpił błąd podczas akceptowania zaproszenia.');
       setIsLoading(false);
       isAcceptingRef.current = false;
     }

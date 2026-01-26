@@ -3,6 +3,7 @@
 import { AppFormButton } from "@/components/AppFormButton";
 import { FormInput } from "@/components/FormInput";
 import { useAuth } from "@/context/AuthContext";
+import { getErrorMessage } from "@/lib/errors";
 import { createBand } from "@/services/band.service";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
@@ -25,8 +26,8 @@ export const CreateBandForm: React.FC = () => {
       await createBand(name);
       await refreshUser(); // This will fetch user with the new membership
       router.push("/");
-    } catch (err: any) {
-      setError(err.message || "Wystąpił błąd podczas tworzenia zespołu.");
+    } catch (err: unknown) {
+      setError(getErrorMessage(err) || "Wystąpił błąd podczas tworzenia zespołu.");
     } finally {
       setIsLoading(false);
     }
