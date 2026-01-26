@@ -4,9 +4,9 @@ import { AppLoadingContent } from "@/components/AppLoadingContent";
 import { useBand } from "@/features/bands/band-session.store";
 import { cn } from "@/lib/utils";
 import { Clock, Play } from "lucide-react";
-import React from "react";
+import React, { useEffect } from "react";
 import { useMusicPlayer } from "../../context/MusicPlayerContext";
-import { useSongVersions } from "../../hooks/useSongVersions";
+import { useSongWorkspaceStore } from "../../stores/song-workspace.store";
 import { Song } from "../../types";
 import { AddVersionDialog } from "../AddVersionDialog";
 
@@ -16,11 +16,19 @@ interface SongVersionsProps {
 
 export const SongVersions: React.FC<SongVersionsProps> = ({ song }) => {
   const { currentBand } = useBand();
-  const { versions, isLoading, error, refreshVersions } = useSongVersions(
-    currentBand?.id,
-    song.id
-  );
+  const {
+    versions,
+    isLoadingVersions: isLoading,
+    versionsError: error,
+    loadVersions,
+    refreshVersions,
+  } = useSongWorkspaceStore();
   const { playTrack, currentTrack, isPlaying } = useMusicPlayer();
+
+  useEffect(() => {
+    if (!currentBand?.id) return;
+    loadVersions(currentBand.id, song.id);
+  }, [currentBand?.id, loadVersions, song.id]);
 
   return (
     <div className="lg:col-span-2 bg-slate-900/50 border border-slate-800 rounded-xl flex flex-col overflow-hidden h-full min-h-100">
@@ -28,7 +36,13 @@ export const SongVersions: React.FC<SongVersionsProps> = ({ song }) => {
         <h2 className="font-bold text-white flex items-center gap-2 text-sm uppercase tracking-wider">
           Historia wersji
         </h2>
-        <AddVersionDialog songId={song.id} onVersionAdded={refreshVersions} />
+        <AddVersionDialog
+          songId={song.id}
+          onVersionAdded={() => {
+            if (!currentBand?.id) return;
+            refreshVersions(currentBand.id, song.id);
+          }}
+        />
       </div>
 
       <div className="flex-1 overflow-auto relative">

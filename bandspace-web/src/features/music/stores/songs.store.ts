@@ -14,10 +14,22 @@ interface SongsState {
   data: Song[];
   isLoading: boolean;
   error: string | null;
+
+  // Data actions
   loadSongs: (bandId: string | null | undefined) => Promise<void>;
   createSong: (bandId: string, data: CreateSongData) => Promise<Song>;
-  updateSong: (bandId: string, songId: string, data: UpdateSongData) => Promise<Song>;
+  updateSong: (
+    bandId: string,
+    songId: string,
+    data: UpdateSongData
+  ) => Promise<Song>;
   deleteSong: (bandId: string, songId: string) => Promise<void>;
+
+  // Local sync helpers (no API)
+  upsertSongLocal: (song: Song) => void;
+  removeSongLocal: (songId: string) => void;
+
+  // Selectors
   getSongById: (songId: string) => Song | undefined;
 }
 
@@ -55,14 +67,27 @@ export const useSongsStore = create<SongsState>((set, get) => ({
 
   updateSong: async (bandId, songId, data) => {
     const updated = await updateSongApi(bandId, songId, data);
-    set((state) => ({
-      data: state.data.map((s) => (s.id === songId ? updated : s)),
-    }));
+    get().upsertSongLocal(updated);
     return updated;
   },
 
   deleteSong: async (bandId, songId) => {
     await deleteSongApi(bandId, songId);
+    get().removeSongLocal(songId);
+  },
+
+  upsertSongLocal: (song) => {
+    set((state) => {
+      const idx = state.data.findIndex((s) => s.id === song.id);
+      if (idx === -1) return { data: [song, ...state.data] };
+
+      const next = [...state.data];
+      next[idx] = song;
+      return { data: next };
+    });
+  },
+
+  removeSongLocal: (songId) => {
     set((state) => ({ data: state.data.filter((s) => s.id !== songId) }));
   },
 

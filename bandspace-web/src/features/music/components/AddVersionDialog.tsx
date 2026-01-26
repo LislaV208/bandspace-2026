@@ -9,7 +9,8 @@ import { useBand } from "@/features/bands/band-session.store";
 import { useFileDragDrop } from "@/hooks/useFileDragDrop";
 import { Plus } from "lucide-react";
 import React, { useState } from "react";
-import { useSongsContext } from "../context/SongsContext";
+import { useSongUpload } from "../hooks/useSongUpload";
+import { useSongsStore } from "../stores/songs.store";
 import { VersionType } from "../types";
 import { SongDropzone } from "./SongDropzone";
 import { SongVersionTypeSelector } from "./SongVersionTypeSelector";
@@ -24,7 +25,8 @@ export const AddVersionDialog: React.FC<AddVersionDialogProps> = ({
   onVersionAdded,
 }) => {
   const { currentBand } = useBand();
-  const { uploadSongVersion, uploadState, refreshSongs } = useSongsContext();
+  const { uploadVersion, isUploading, progress, uploadError } = useSongUpload();
+  const loadSongs = useSongsStore((s) => s.loadSongs);
   const [open, setOpen] = useState(false);
 
   const [file, setFile] = useState<File | null>(null);
@@ -55,21 +57,21 @@ export const AddVersionDialog: React.FC<AddVersionDialogProps> = ({
     if (!file || !currentBand) return;
 
     try {
-      await uploadSongVersion(currentBand.id, songId, file, {
+      await uploadVersion(currentBand.id, songId, file, {
         name: file.name,
         type,
         changelog: changelog || undefined,
       });
 
-      // Odśwież listę utworów, aby nowa wersja była widoczna
-      await refreshSongs();
+      // Odśwież listę utworów, aby latestVersion / updatedAt się zgrały
+      await loadSongs(currentBand.id);
 
       if (onVersionAdded) onVersionAdded();
       setOpen(false);
     } catch (err) {
       console.error(err);
-      // Błąd jest obsługiwany przez uploadState w kontekście,
-      // ale możemy go też wyświetlić lokalnie, jeśli chcemy.
+      // Błąd jest obsługiwany przez hook `useSongUpload` (uploadError),
+      // więc nie musimy go dublować.
     }
   };
 
@@ -90,7 +92,7 @@ export const AddVersionDialog: React.FC<AddVersionDialogProps> = ({
       contentClassName="sm:max-w-[500px]"
     >
       <form onSubmit={handleSubmit} className="space-y-6">
-        <AppErrorMessage message={uploadState.error} />
+        <AppErrorMessage message={uploadError} />
 
         <SongDropzone
           file={file}
@@ -111,9 +113,9 @@ export const AddVersionDialog: React.FC<AddVersionDialogProps> = ({
           />
         </div>
 
-        <AppFormButton isLoading={uploadState.isUploading} disabled={!file}>
-          {uploadState.isUploading
-            ? `Przesyłanie... ${Math.round(uploadState.progress)}%`
+        <AppFormButton isLoading={isUploading} disabled={!file}>
+          {isUploading
+            ? `Przesyłanie... ${Math.round(progress)}%`
             : "Dodaj wersję"}
         </AppFormButton>
       </form>

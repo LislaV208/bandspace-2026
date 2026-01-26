@@ -4,8 +4,10 @@ import { AppActionButton } from "@/components/AppActionButton";
 import { EditButton } from "@/components/EditButton";
 import { AppPage } from "@/components/layout/AppPage";
 import { useBand } from "@/features/bands/band-session.store";
-import React from "react";
-import { useSongWorkspace } from "../hooks/useSongWorkspace";
+import { useRouter } from "next/navigation";
+import React, { useEffect } from "react";
+import { useSongWorkspaceStore } from "../stores/song-workspace.store";
+import { UpdateSongData } from "../types";
 import { SongDialog } from "./SongDialog";
 import { SongComments } from "./workspace/SongComments";
 import { SongHeaderMeta } from "./workspace/SongHeaderMeta";
@@ -17,9 +19,36 @@ interface SongWorkspaceProps {
 }
 
 export const SongWorkspace: React.FC<SongWorkspaceProps> = ({ songId }) => {
+  const router = useRouter();
   const { currentBand } = useBand();
-  const { song, isLoading, deleteSongAction, updateSongAction } =
-    useSongWorkspace(currentBand?.id, songId);
+  const {
+    song,
+    isLoadingSong,
+    loadSong,
+    updateSong,
+    deleteSong,
+    clear,
+  } = useSongWorkspaceStore();
+
+  useEffect(() => {
+    if (!currentBand?.id) return;
+    loadSong(currentBand.id, songId);
+
+    return () => {
+      clear();
+    };
+  }, [clear, currentBand?.id, loadSong, songId]);
+
+  const deleteSongAction = async () => {
+    if (!currentBand?.id) return;
+    await deleteSong(currentBand.id, songId);
+    router.push("/music");
+  };
+
+  const updateSongAction = async (data: UpdateSongData) => {
+    if (!currentBand?.id) return;
+    await updateSong(currentBand.id, songId, data);
+  };
 
   return (
     <AppPage
@@ -44,7 +73,7 @@ export const SongWorkspace: React.FC<SongWorkspaceProps> = ({ songId }) => {
       meta={song ? <SongHeaderMeta song={song} /> : null}
       backHref="/music"
       actions={<AppActionButton>Tekst utworu</AppActionButton>}
-      isLoading={isLoading && !song} // Pełny loader tylko gdy nie mamy jeszcze danych utworu
+      isLoading={isLoadingSong && !song} // Pełny loader tylko gdy nie mamy jeszcze danych utworu
     >
       {song && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-full">
