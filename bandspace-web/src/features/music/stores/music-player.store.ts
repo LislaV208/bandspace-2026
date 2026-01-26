@@ -10,6 +10,8 @@ export interface Track {
 
 let audio: HTMLAudioElement | null = null;
 let isInitialized = false;
+let loadToken = 0;
+let pendingCanPlayHandler: (() => void) | null = null;
 
 type PlayerContext = "list" | "detail" | null;
 
@@ -32,6 +34,46 @@ interface MusicPlayerState {
   prev: () => Song | null;
   reset: () => void;
 }
+
+const scheduleAutoplay = (
+  autoplay: boolean,
+  token: number,
+  set: (state: Partial<MusicPlayerState>) => void
+) => {
+  if (!audio) return;
+
+  if (pendingCanPlayHandler) {
+    audio.removeEventListener("canplay", pendingCanPlayHandler);
+    pendingCanPlayHandler = null;
+  }
+
+  if (!autoplay) {
+    set({ isPlaying: false });
+    return;
+  }
+
+  pendingCanPlayHandler = () => {
+    if (!audio) return;
+    if (token !== loadToken) return;
+
+    const playPromise = audio.play();
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => {
+          if (token === loadToken) set({ isPlaying: true });
+        })
+        .catch((error) => {
+          if (token !== loadToken) return;
+          if (error?.name !== "AbortError") {
+            console.error("Playback error:", error);
+          }
+          set({ isPlaying: false });
+        });
+    }
+  };
+
+  audio.addEventListener("canplay", pendingCanPlayHandler, { once: true });
+};
 
 export const useMusicPlayerStore = create<MusicPlayerState>((set, get) => ({
   currentTrack: null,
@@ -63,6 +105,8 @@ export const useMusicPlayerStore = create<MusicPlayerState>((set, get) => ({
     isInitialized = true;
   },
 
+
+
   setPlaylist: (songs, context) => {
     set({ playlist: songs, context });
   },
@@ -73,6 +117,11 @@ export const useMusicPlayerStore = create<MusicPlayerState>((set, get) => ({
         audio.pause();
         audio.currentTime = 0;
         audio.src = "";
+      }
+      loadToken += 1;
+      if (pendingCanPlayHandler && audio) {
+        audio.removeEventListener("canplay", pendingCanPlayHandler);
+        pendingCanPlayHandler = null;
       }
       set({ currentTrack: null, isPlaying: false, currentTime: 0, duration: 0 });
       return;
@@ -100,23 +149,16 @@ export const useMusicPlayerStore = create<MusicPlayerState>((set, get) => ({
       duration: 0,
     });
 
+    loadToken += 1;
+    const token = loadToken;
+
+    audio.pause();
+    audio.currentTime = 0;
     audio.src = song.latestVersion.fileUrl;
     audio.load();
 
-    if (autoplay) {
-      const playPromise = audio.play();
-      if (playPromise !== undefined) {
-        playPromise
-          .then(() => set({ isPlaying: true }))
-          .catch((error) => {
-            console.error("Playback error:", error);
-            set({ isPlaying: false });
-          });
-      }
-    } else {
-      audio.pause();
-      set({ isPlaying: false });
-    }
+    // schedule autoplay after canplay (avoid AbortError)
+    scheduleAutoplay(autoplay, token, set);
   },
 
   playTrack: (song, version) => {
@@ -131,19 +173,16 @@ export const useMusicPlayerStore = create<MusicPlayerState>((set, get) => ({
 
     set({ currentTrack: { song, version }, currentTime: 0, duration: 0 });
 
+    loadToken += 1;
+    const token = loadToken;
+
+    audio.pause();
+    audio.currentTime = 0;
     audio.src = version.fileUrl;
     audio.load();
 
-    const playPromise = audio.play();
-    if (playPromise !== undefined) {
-      playPromise
-        .then(() => set({ isPlaying: true }))
-        .catch((error) => {
-          // Playback can fail due to browser policies; keep state consistent
-          console.error("Playback error:", error);
-          set({ isPlaying: false });
-        });
-    }
+    // always autoplay when user explicitly clicks play
+    scheduleAutoplay(true, token, set);
   },
 
   togglePlay: () => {
@@ -218,6 +257,12 @@ export const useMusicPlayerStore = create<MusicPlayerState>((set, get) => ({
       audio.pause();
       audio.currentTime = 0;
       audio.src = "";
+    }
+
+    loadToken += 1;
+    if (pendingCanPlayHandler && audio) {
+      audio.removeEventListener("canplay", pendingCanPlayHandler);
+      pendingCanPlayHandler = null;
     }
 
     set({
