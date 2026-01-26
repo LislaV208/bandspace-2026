@@ -1,7 +1,7 @@
 "use client";
 
 import { AppPage } from "@/components/layout/AppPage";
-import { useBand } from "@/context/BandContext";
+import { useBand } from "@/features/bands/band-session.store";
 import { Users } from "lucide-react";
 import { InviteMemberModal } from "./components/InviteMemberModal";
 import { MembersList } from "./components/MembersList";

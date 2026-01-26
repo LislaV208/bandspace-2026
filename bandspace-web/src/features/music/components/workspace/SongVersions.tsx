@@ -1,7 +1,7 @@
 "use client";
 
 import { AppLoadingContent } from "@/components/AppLoadingContent";
-import { useBand } from "@/context/BandContext";
+import { useBand } from "@/features/bands/band-session.store";
 import { cn } from "@/lib/utils";
 import { Clock, Play } from "lucide-react";
 import React from "react";

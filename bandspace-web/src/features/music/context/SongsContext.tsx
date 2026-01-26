@@ -1,6 +1,6 @@
 "use client";
 
-import { useBand } from "@/context/BandContext";
+import { useBand } from "@/features/bands/band-session.store";
 import React, {
   createContext,
   useCallback,

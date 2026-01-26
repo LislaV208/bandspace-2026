@@ -3,7 +3,7 @@
 import { AppActionButton } from "@/components/AppActionButton";
 import { EditButton } from "@/components/EditButton";
 import { AppPage } from "@/components/layout/AppPage";
-import { useBand } from "@/context/BandContext";
+import { useBand } from "@/features/bands/band-session.store";
 import React from "react";
 import { useSongWorkspace } from "../hooks/useSongWorkspace";
 import { SongDialog } from "./SongDialog";

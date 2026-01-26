@@ -2,24 +2,31 @@
 
 import { AppActionButton } from "@/components/AppActionButton";
 import { AppPage } from "@/components/layout/AppPage";
+import { useBand } from "@/features/bands/band-session.store";
 import { cn } from "@/lib/utils";
 import { Music as MusicIcon, Plus } from "lucide-react";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { SongDialog } from "./components/SongDialog";
 import { SongList } from "./components/SongList";
-import { useSongsContext } from "./context/SongsContext";
+import { useSongsStore } from "./stores/songs.store";
 import { CreateSongData, SongStatus } from "./types";
 
 export const Music: React.FC = () => {
-  const { songs, isLoading, error, addSong } = useSongsContext();
+  const { currentBand } = useBand();
+  const { data: songs, isLoading, error, loadSongs, createSong } = useSongsStore();
   const [filter, setFilter] = useState<SongStatus | "ALL">("ALL");
 
-  const filteredSongs = songs.filter((song) =>
+  useEffect(() => {
+    loadSongs(currentBand?.id);
+  }, [currentBand?.id, loadSongs]);
+
+  const filteredSongs = (songs || []).filter((song) =>
     filter === "ALL" ? true : song.status === filter
   );
 
   const handleCreateSong = async (data: CreateSongData) => {
-    await addSong(data);
+    if (!currentBand?.id) return;
+    await createSong(currentBand.id, data);
   };
 
   const actions = (
