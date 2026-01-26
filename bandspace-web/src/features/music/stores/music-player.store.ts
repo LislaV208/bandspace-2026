@@ -2,16 +2,12 @@
 
 import { create } from "zustand";
 import { Song, SongVersion } from "../types";
+import { audioPlayer } from "./music-player.audio";
 
 export interface Track {
   song: Song;
   version: SongVersion;
 }
-
-let audio: HTMLAudioElement | null = null;
-let isInitialized = false;
-let loadToken = 0;
-let pendingCanPlayHandler: (() => void) | null = null;
 
 type PlayerContext = "list" | "detail" | null;
 
@@ -35,44 +31,13 @@ interface MusicPlayerState {
   reset: () => void;
 }
 
-const scheduleAutoplay = (
-  autoplay: boolean,
-  token: number,
-  set: (state: Partial<MusicPlayerState>) => void
-) => {
-  if (!audio) return;
-
-  if (pendingCanPlayHandler) {
-    audio.removeEventListener("canplay", pendingCanPlayHandler);
-    pendingCanPlayHandler = null;
-  }
-
-  if (!autoplay) {
-    set({ isPlaying: false });
-    return;
-  }
-
-  pendingCanPlayHandler = () => {
-    if (!audio) return;
-    if (token !== loadToken) return;
-
-    const playPromise = audio.play();
-    if (playPromise !== undefined) {
-      playPromise
-        .then(() => {
-          if (token === loadToken) set({ isPlaying: true });
-        })
-        .catch((error) => {
-          if (token !== loadToken) return;
-          if (error?.name !== "AbortError") {
-            console.error("Playback error:", error);
-          }
-          set({ isPlaying: false });
-        });
-    }
-  };
-
-  audio.addEventListener("canplay", pendingCanPlayHandler, { once: true });
+const initAudio = (set: (state: Partial<MusicPlayerState>) => void) => {
+  audioPlayer.configure({
+    onTimeUpdate: (time) => set({ currentTime: time }),
+    onDuration: (duration) => set({ duration }),
+    onPlayState: (isPlaying) => set({ isPlaying }),
+  });
+  audioPlayer.init();
 };
 
 export const useMusicPlayerStore = create<MusicPlayerState>((set, get) => ({
@@ -84,28 +49,8 @@ export const useMusicPlayerStore = create<MusicPlayerState>((set, get) => ({
   context: null,
 
   init: () => {
-    if (isInitialized) return;
-
-    audio = new Audio();
-
-    const handleEnded = () => set({ isPlaying: false });
-    const handleTimeUpdate = () => {
-      if (!audio) return;
-      set({ currentTime: audio.currentTime });
-    };
-    const handleLoadedMetadata = () => {
-      if (!audio) return;
-      set({ duration: audio.duration });
-    };
-
-    audio.addEventListener("ended", handleEnded);
-    audio.addEventListener("timeupdate", handleTimeUpdate);
-    audio.addEventListener("loadedmetadata", handleLoadedMetadata);
-
-    isInitialized = true;
+    initAudio(set);
   },
-
-
 
   setPlaylist: (songs, context) => {
     set({ playlist: songs, context });
@@ -113,16 +58,7 @@ export const useMusicPlayerStore = create<MusicPlayerState>((set, get) => ({
 
   setTrackFromSong: (song, options) => {
     if (!song.latestVersion) {
-      if (audio) {
-        audio.pause();
-        audio.currentTime = 0;
-        audio.src = "";
-      }
-      loadToken += 1;
-      if (pendingCanPlayHandler && audio) {
-        audio.removeEventListener("canplay", pendingCanPlayHandler);
-        pendingCanPlayHandler = null;
-      }
+      audioPlayer.reset();
       set({ currentTrack: null, isPlaying: false, currentTime: 0, duration: 0 });
       return;
     }
@@ -134,14 +70,13 @@ export const useMusicPlayerStore = create<MusicPlayerState>((set, get) => ({
       const isSameVersion = current.version.id === song.latestVersion.id;
       if (isSameVersion) {
         if (autoplay && !get().isPlaying) {
-          get().togglePlay();
+          audioPlayer.play();
         }
         return;
       }
     }
 
-    get().init();
-    if (!audio) return;
+    initAudio(set);
 
     set({
       currentTrack: { song, version: song.latestVersion },
@@ -149,21 +84,11 @@ export const useMusicPlayerStore = create<MusicPlayerState>((set, get) => ({
       duration: 0,
     });
 
-    loadToken += 1;
-    const token = loadToken;
-
-    audio.pause();
-    audio.currentTime = 0;
-    audio.src = song.latestVersion.fileUrl;
-    audio.load();
-
-    // schedule autoplay after canplay (avoid AbortError)
-    scheduleAutoplay(autoplay, token, set);
+    audioPlayer.setSource(song.latestVersion.fileUrl, autoplay);
   },
 
   playTrack: (song, version) => {
-    get().init();
-    if (!audio) return;
+    initAudio(set);
 
     // Same track -> toggle
     if (get().currentTrack?.version.id === version.id) {
@@ -173,43 +98,29 @@ export const useMusicPlayerStore = create<MusicPlayerState>((set, get) => ({
 
     set({ currentTrack: { song, version }, currentTime: 0, duration: 0 });
 
-    loadToken += 1;
-    const token = loadToken;
-
-    audio.pause();
-    audio.currentTime = 0;
-    audio.src = version.fileUrl;
-    audio.load();
-
     // always autoplay when user explicitly clicks play
-    scheduleAutoplay(true, token, set);
+    audioPlayer.setSource(version.fileUrl, true);
   },
 
   togglePlay: () => {
-    get().init();
-    if (!audio || !get().currentTrack) return;
+    initAudio(set);
+    if (!get().currentTrack) return;
 
     if (get().isPlaying) {
-      audio.pause();
-      set({ isPlaying: false });
+      audioPlayer.pause();
     } else {
-      audio.play();
-      set({ isPlaying: true });
+      audioPlayer.play();
     }
   },
 
   pause: () => {
-    get().init();
-    if (!audio) return;
-    audio.pause();
-    set({ isPlaying: false });
+    initAudio(set);
+    audioPlayer.pause();
   },
 
   seek: (time) => {
-    get().init();
-    if (!audio) return;
-    audio.currentTime = time;
-    set({ currentTime: time });
+    initAudio(set);
+    audioPlayer.seek(time);
   },
 
   next: () => {
@@ -253,17 +164,7 @@ export const useMusicPlayerStore = create<MusicPlayerState>((set, get) => ({
   },
 
   reset: () => {
-    if (audio) {
-      audio.pause();
-      audio.currentTime = 0;
-      audio.src = "";
-    }
-
-    loadToken += 1;
-    if (pendingCanPlayHandler && audio) {
-      audio.removeEventListener("canplay", pendingCanPlayHandler);
-      pendingCanPlayHandler = null;
-    }
+    audioPlayer.reset();
 
     set({
       currentTrack: null,
