@@ -8,12 +8,23 @@ import {
   SkipForward,
   Volume2,
 } from "lucide-react";
-import React from "react";
-import { useMusicPlayer } from "../context/MusicPlayerContext";
+import React, { useEffect } from "react";
+import { useMusicPlayerStore } from "../stores/music-player.store";
 
 export const MusicPlayer: React.FC = () => {
-  const { currentTrack, isPlaying, togglePlay, currentTime, duration, seek } =
-    useMusicPlayer();
+  const {
+    init,
+    currentTrack,
+    isPlaying,
+    togglePlay,
+    currentTime,
+    duration,
+    seek,
+  } = useMusicPlayerStore();
+
+  useEffect(() => {
+    init();
+  }, [init]);
 
   // Local state for scrubbing (przewijanie)
   const [isDragging, setIsDragging] = React.useState(false);

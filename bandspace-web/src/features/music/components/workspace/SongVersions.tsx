@@ -5,7 +5,7 @@ import { useBand } from "@/features/bands/band-session.store";
 import { cn } from "@/lib/utils";
 import { Clock, Play } from "lucide-react";
 import React, { useEffect } from "react";
-import { useMusicPlayer } from "../../context/MusicPlayerContext";
+import { useMusicPlayerStore } from "../../stores/music-player.store";
 import { useSongWorkspaceStore } from "../../stores/song-workspace.store";
 import { Song } from "../../types";
 import { AddVersionDialog } from "../AddVersionDialog";
@@ -23,7 +23,11 @@ export const SongVersions: React.FC<SongVersionsProps> = ({ song }) => {
     loadVersions,
     refreshVersions,
   } = useSongWorkspaceStore();
-  const { playTrack, currentTrack, isPlaying } = useMusicPlayer();
+  const { playTrack, currentTrack, isPlaying, init } = useMusicPlayerStore();
+
+  useEffect(() => {
+    init();
+  }, [init]);
 
   useEffect(() => {
     if (!currentBand?.id) return;
