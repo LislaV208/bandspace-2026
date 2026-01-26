@@ -23,11 +23,7 @@ export const SongVersions: React.FC<SongVersionsProps> = ({ song }) => {
     loadVersions,
     refreshVersions,
   } = useSongWorkspaceStore();
-  const { playTrack, currentTrack, isPlaying, init } = useMusicPlayerStore();
-
-  useEffect(() => {
-    init();
-  }, [init]);
+  const { playTrack, currentTrack, isPlaying } = useMusicPlayerStore();
 
   useEffect(() => {
     if (!currentBand?.id) return;

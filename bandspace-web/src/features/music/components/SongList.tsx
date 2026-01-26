@@ -4,7 +4,7 @@ import { AppBadge, BadgeVariant } from "@/components/AppBadge";
 import { cn } from "@/lib/utils";
 import { Clock, Hash, Pause, Play } from "lucide-react";
 import Link from "next/link";
-import React, { useEffect } from "react";
+import React from "react";
 import { useMusicPlayerStore } from "../stores/music-player.store";
 import { Song, SongStatus } from "../types";
 
@@ -24,11 +24,7 @@ const DEFAULT_STATUS: { label: string; variant: BadgeVariant } = {
 };
 
 export const SongList: React.FC<SongListProps> = ({ songs }) => {
-  const { init, playTrack, currentTrack, isPlaying } = useMusicPlayerStore();
-
-  useEffect(() => {
-    init();
-  }, [init]);
+  const { playTrack, currentTrack, isPlaying } = useMusicPlayerStore();
 
   if (songs.length === 0) {
     return (
