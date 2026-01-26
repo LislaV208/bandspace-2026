@@ -8,7 +8,8 @@ import {
   SkipForward,
   Volume2,
 } from "lucide-react";
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { useMusicPlayerStore } from "../stores/music-player.store";
 
 export const MusicPlayer: React.FC = () => {
@@ -20,7 +21,12 @@ export const MusicPlayer: React.FC = () => {
     currentTime,
     duration,
     seek,
+    next,
+    prev,
+    playlist,
+    context,
   } = useMusicPlayerStore();
+  const router = useRouter();
 
   useEffect(() => {
     init();
@@ -30,11 +36,26 @@ export const MusicPlayer: React.FC = () => {
   const [isDragging, setIsDragging] = React.useState(false);
   const [dragValue, setDragValue] = React.useState(0);
 
+  const playable = useMemo(
+    () => playlist.filter((song) => song.latestVersion),
+    [playlist]
+  );
+
+  const currentIndex = useMemo(() => {
+    if (!currentTrack) return -1;
+    return playable.findIndex((song) => song.id === currentTrack.song.id);
+  }, [currentTrack, playable]);
+
   if (!currentTrack) {
     return null;
   }
 
   const { song, version } = currentTrack;
+
+  const hasNext =
+    playable.length > 0 && (currentIndex === -1 || currentIndex < playable.length - 1);
+  const hasPrev =
+    playable.length > 0 && (currentIndex === -1 || currentIndex > 0);
 
   // Determine what time to show: real playback time or scrubbing time
   const displayTime = isDragging ? dragValue : currentTime;
@@ -77,7 +98,16 @@ export const MusicPlayer: React.FC = () => {
       {/* 2. Controls */}
       <div className="flex flex-col items-center justify-center w-1/3 gap-1">
         <div className="flex items-center gap-6">
-          <button className="text-slate-400 hover:text-white transition-colors">
+          <button
+            onClick={() => {
+              const song = prev();
+              if (song && context === "detail") {
+                router.push(`/music/${song.id}`);
+              }
+            }}
+            disabled={!hasPrev}
+            className="text-slate-400 hover:text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          >
             <SkipBack size={20} />
           </button>
 
@@ -92,7 +122,16 @@ export const MusicPlayer: React.FC = () => {
             )}
           </button>
 
-          <button className="text-slate-400 hover:text-white transition-colors">
+          <button
+            onClick={() => {
+              const song = next();
+              if (song && context === "detail") {
+                router.push(`/music/${song.id}`);
+              }
+            }}
+            disabled={!hasNext}
+            className="text-slate-400 hover:text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          >
             <SkipForward size={20} />
           </button>
         </div>

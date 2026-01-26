@@ -1,2 +1,6 @@
 .gemini-clipboard
 .DS_Store
+
+# Local audio test assets (large, private)
+/bandspace-web/test-audio/
+*.mp3

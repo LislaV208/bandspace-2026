@@ -6,6 +6,8 @@ import { AppPage } from "@/components/layout/AppPage";
 import { useBand } from "@/features/bands/band-session.store";
 import { useRouter } from "next/navigation";
 import React, { useEffect } from "react";
+import { useMusicPlayerStore } from "../stores/music-player.store";
+import { useSongsStore } from "../stores/songs.store";
 import { useSongWorkspaceStore } from "../stores/song-workspace.store";
 import { UpdateSongData } from "../types";
 import { SongDialog } from "./SongDialog";
@@ -29,6 +31,9 @@ export const SongWorkspace: React.FC<SongWorkspaceProps> = ({ songId }) => {
     deleteSong,
     clear,
   } = useSongWorkspaceStore();
+  const { data: songs, loadSongs } = useSongsStore();
+  const setPlaylist = useMusicPlayerStore((s) => s.setPlaylist);
+  const setTrackFromSong = useMusicPlayerStore((s) => s.setTrackFromSong);
 
   useEffect(() => {
     if (!currentBand?.id) return;
@@ -38,6 +43,23 @@ export const SongWorkspace: React.FC<SongWorkspaceProps> = ({ songId }) => {
       clear();
     };
   }, [clear, currentBand?.id, loadSong, songId]);
+
+  useEffect(() => {
+    if (!currentBand?.id) return;
+    if (songs.length === 0) {
+      loadSongs(currentBand.id);
+    }
+  }, [currentBand?.id, loadSongs, songs.length]);
+
+  useEffect(() => {
+    setPlaylist(songs, "detail");
+  }, [songs, setPlaylist]);
+
+  useEffect(() => {
+    if (!song) return;
+    const autoplay = useMusicPlayerStore.getState().isPlaying;
+    setTrackFromSong(song, { autoplay });
+  }, [song, setTrackFromSong]);
 
   const deleteSongAction = async () => {
     if (!currentBand?.id) return;
