@@ -11,9 +11,9 @@
 - test-plan-manual.md
 
 ## Tasks
-- [ ] **T01 — Decide & implement active band persistence strategy** (refs: AC‑13, LLD: band-session.store, UX: workspace switch)
+- [x] **T01 — Decide & implement active band persistence strategy** (refs: AC‑13, LLD: band-session.store, UX: workspace switch)
   - Choose cookie vs localStorage; remove the other; add migration/cleanup.
-- [ ] **T02 — Post‑login routing with returnTo** (refs: AC‑01, AC‑02, LLD: login page)
+- [x] **T02 — Post‑login routing with returnTo** (refs: AC‑01, AC‑02, LLD: login page)
   - Honor `returnTo` and fall back to membership routing rules.
 - [ ] **T03 — Invitation page state machine + error UI** (refs: AC‑06, AC‑07, AC‑08, UX/UI: invite states, LLD: useInvitation)
   - Map invalid/expired/already_member/unauthorized/network to explicit UI.
