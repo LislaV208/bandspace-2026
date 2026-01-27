@@ -33,8 +33,12 @@ export async function proxy(request: NextRequest) {
   // 2. Protected Routes Logic
   if (!session) {
     const loginUrl = new URL(LOGIN_ROUTE, request.url);
-    // Opcjonalnie: dodaj returnUrl, żeby wrócić po zalogowaniu
-    // loginUrl.searchParams.set("returnUrl", pathname);
+    const search = request.nextUrl.search || "";
+    const returnTo = `${pathname}${search}`;
+
+    if (returnTo && returnTo !== LOGIN_ROUTE) {
+      loginUrl.searchParams.set("returnTo", returnTo);
+    }
 
     console.log("Redirecting to Login");
 
