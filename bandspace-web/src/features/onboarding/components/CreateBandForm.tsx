@@ -2,9 +2,9 @@
 
 import { AppFormButton } from "@/components/AppFormButton";
 import { FormInput } from "@/components/FormInput";
-import { useAuth } from "@/context/AuthContext";
+import { bandsApi } from "@/features/bands/bands.api";
+import { useUserProfileStore } from "@/features/user-profile/stores/user-profile.store";
 import { getErrorMessage } from "@/lib/errors";
-import { createBand } from "@/services/band.service";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 
@@ -12,7 +12,7 @@ export const CreateBandForm: React.FC = () => {
   const [name, setName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { refreshUser } = useAuth();
+  const loadProfile = useUserProfileStore((s) => s.loadProfile);
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -23,8 +23,8 @@ export const CreateBandForm: React.FC = () => {
     setError(null);
 
     try {
-      await createBand(name);
-      await refreshUser(); // This will fetch user with the new membership
+      await bandsApi.createBand(name);
+      await loadProfile(); // Fetch user with the new membership
       router.push("/");
     } catch (err: unknown) {
       setError(getErrorMessage(err) || "Wystąpił błąd podczas tworzenia zespołu.");

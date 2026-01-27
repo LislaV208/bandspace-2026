@@ -2,15 +2,18 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/context/AuthContext';
 import { useBand } from '@/features/bands/band-session.store';
+import { useAuthSessionStore } from '@/features/auth/stores/auth-session.store';
+import { useUserProfileStore } from '@/features/user-profile/stores/user-profile.store';
 import { getErrorMessage } from '@/lib/errors';
 import * as invitationsApi from '../api/invitations-api';
 import { InvitationResponse } from '../api/invitations-api';
 
 export const useInvitation = (token: string) => {
   const router = useRouter();
-  const { user, loginWithGoogle, refreshUser } = useAuth();
+  const user = useUserProfileStore((s) => s.data);
+  const loadProfile = useUserProfileStore((s) => s.loadProfile);
+  const { loginWithGoogle } = useAuthSessionStore();
   const { setCurrentBandById } = useBand();
 
   const [invitation, setInvitation] = useState<InvitationResponse | null>(null);
@@ -80,7 +83,7 @@ export const useInvitation = (token: string) => {
       setIsLoading(true);
       isAcceptingRef.current = true;
       const response = await invitationsApi.acceptInvitation(token);
-      await refreshUser();
+      await loadProfile();
       setCurrentBandById(response.bandId);
       router.push('/');
     } catch (err: unknown) {
