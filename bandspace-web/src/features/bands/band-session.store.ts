@@ -6,8 +6,8 @@ import { useCallback, useEffect, useMemo } from "react";
 import { create } from "zustand";
 
 interface BandSessionState {
-  preferredBandId: string | null;
-  setPreferredBandId: (bandId: string | null) => void;
+  activeBandId: string | null;
+  setActiveBandId: (bandId: string | null) => void;
 }
 
 const STORAGE_KEY = "lastBandId";
@@ -26,9 +26,15 @@ const setStoredBandId = (bandId: string | null) => {
   }
 };
 
+export const resolveActiveBandId = (memberships: Member[], persistedId: string | null) => {
+  if (memberships.length === 0) return null;
+  if (persistedId && memberships.some((m) => m.band.id === persistedId)) return persistedId;
+  return memberships[0].band.id;
+};
+
 const useBandSessionStore = create<BandSessionState>((set) => ({
-  preferredBandId: null,
-  setPreferredBandId: (bandId) => set({ preferredBandId: bandId }),
+  activeBandId: getStoredBandId(),
+  setActiveBandId: (bandId) => set({ activeBandId: bandId }),
 }));
 
 interface UseBandResult {
@@ -39,35 +45,27 @@ interface UseBandResult {
 
 export const useBand = (): UseBandResult => {
   const user = useUserProfileStore((s) => s.data);
-  const preferredBandId = useBandSessionStore((s) => s.preferredBandId);
-  const setPreferredBandId = useBandSessionStore((s) => s.setPreferredBandId);
+  const activeBandId = useBandSessionStore((s) => s.activeBandId);
+  const setActiveBandId = useBandSessionStore((s) => s.setActiveBandId);
 
   const resolvedBandId = useMemo(() => {
     const memberships = user?.memberships ?? [];
-    if (memberships.length === 0) return null;
-
-    if (preferredBandId && memberships.some((m) => m.band.id === preferredBandId)) {
-      return preferredBandId;
-    }
-
-    const storedId = getStoredBandId();
-    if (storedId && memberships.some((m) => m.band.id === storedId)) {
-      return storedId;
-    }
-
-    return memberships[0].band.id;
-  }, [user, preferredBandId]);
+    return resolveActiveBandId(memberships, activeBandId);
+  }, [user, activeBandId]);
 
   useEffect(() => {
     setStoredBandId(resolvedBandId);
-  }, [resolvedBandId]);
+    if (resolvedBandId !== activeBandId) {
+      setActiveBandId(resolvedBandId);
+    }
+  }, [resolvedBandId, activeBandId, setActiveBandId]);
 
   const setCurrentBandById = useCallback(
     (bandId: string) => {
-      setPreferredBandId(bandId);
+      setActiveBandId(bandId);
       setStoredBandId(bandId);
     },
-    [setPreferredBandId]
+    [setActiveBandId]
   );
 
   const currentMembership = useMemo(() => {
